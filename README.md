@@ -2,7 +2,7 @@
 
 **How far can you trust a learned walking policy? Testing a small two-legged robot in simulation.**
 
-![The robot walking its route in MuJoCo, at three times the speed](assets/tour.gif)
+![YetsaDuck: testing a robot that learned to walk](assets/cover.jpg)
 
 YetsaDuck is based on the open-source [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini), a small robot inspired by Disney's BDX droids. I use its pre-trained walking policy (ONNX) in MuJoCo, measure where it fails, and build the decision layer on top.
 
@@ -11,6 +11,8 @@ YetsaDuck is based on the open-source [Open Duck Mini v2](https://github.com/api
 ## Autonomous inspection tour
 
 The robot visits four stations in a mini factory and returns to the start.
+
+![The robot walking its route in MuJoCo, at three times the speed](assets/tour.gif)
 
 - **Where to go:** a rule-based layer picks the next station and reacts to obstacles.
 - **How to walk:** the learned policy turns each command into joint movements.
