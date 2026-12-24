@@ -29,7 +29,7 @@ The [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini) is an open-s
 | Can it finish a tour of four stations, around obstacles it does not know? | **Yes, 100 of 100** from random starts (95 % CI: 96 to 100 %) | 100 |
 | Which step can it climb? | 0.25 cm always, 0.5 cm in 40 % of runs, **0.75 cm never** | 960 |
 | How hard can you push it? | No falls up to 14 N for 0.1 s, **about half of the runs at 20 N** | 600 |
-| Does it do what you command? | Not below 0.09 m/s, and only **62 %** of the top speed | 58 |
+| Does it do what you command? | Forward: nothing below 0.09 m/s, and only **62 %** of the top speed | 58 |
 | What if the floor is slippery? | Safe down to a friction of 0.3, worst at 0.1 (19 of 40 fell) | 400 |
 | What if it carries more weight? | No falls with 1 kg extra, but half the distance | 280 |
 
@@ -78,7 +78,7 @@ reset                back to the start
 
 The network only ever saw flat ground. A simple wheeled version without any learning gets a little further, but one centimetre stops both.
 
-My first guess was a missing signal: the network is told when a foot touches the floor, but not when it touches a step. So I added that signal (green line). It did not help. The limit is in what the network learned, not in what it is told.
+One possible reason is a missing signal: the network is told when a foot touches the floor, but not when it touches a step. With that signal added (green line), the duck does no better. So this is not what stops it.
 
 ### Pushes
 
@@ -164,7 +164,7 @@ The navigator knows where the stations are, but not the obstacles. It only notic
 ```bash
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
-python3 -m http.server --directory web     # browser version, then open http://localhost:8000
+python3 -m http.server --directory web   # then open localhost:8000
 npm --prefix web ci && npm --prefix web test
 ```
 
