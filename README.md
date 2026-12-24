@@ -78,7 +78,7 @@ My first guess was a missing signal: the network is told when a foot touches the
 
 <img src="results/push.png" alt="Fall rate by push force" width="720">
 
-In training, the robot was pushed by up to 1 m/s, which is about 21 N here. Falls begin just below that.
+In training, the robot was pushed by up to 1 m/s, which is about 21 N here. Falls already begin at 16 N.
 
 ### Commands
 

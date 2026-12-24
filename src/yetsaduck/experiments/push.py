@@ -96,6 +96,6 @@ def plot(rows: list[Row], path) -> None:
     plots.save(
         fig,
         path,
-        "Falls start just below the hardest push it saw in training",
+        "Falls start below the hardest push it saw in training",
         f"{runs} runs per force. Band: 95 % confidence interval.",
     )
