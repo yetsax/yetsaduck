@@ -1,0 +1,3 @@
+forward   moves from 0.09 m/s, reaches 62% of the largest command (0.15 m/s)
+sideways  moves from 0.18 m/s, reaches 30% of the largest command (0.2 m/s)
+turn      moves from 0.15 rad/s, reaches 80% of the largest command (1.0 rad/s)

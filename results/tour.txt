@@ -1,0 +1,2 @@
+completed 100/100 (100%, 95% CI 96% to 100%)
+duration  median 66 s, from 58 s to 136 s

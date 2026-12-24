@@ -1,0 +1,5 @@
+steps up to   0 cm  distance 1.41 m, fell 0/40 (0%, 95% CI 0% to 9%)
+steps up to 0.5 cm  distance 0.79 m, fell 23/40 (57%, 95% CI 42% to 71%)
+steps up to   1 cm  distance 0.36 m, fell 35/40 (88%, 95% CI 74% to 95%)
+steps up to   2 cm  distance 0.32 m, fell 30/40 (75%, 95% CI 60% to 86%)
+steps up to   3 cm  distance 0.32 m, fell 26/40 (65%, 95% CI 50% to 78%)

@@ -1,0 +1,3 @@
+recording: 112 s
+same start   largest difference 0.007 cm, at the end 0.003 cm
+clean start  largest difference 88.362 cm, at the end 88.362 cm
