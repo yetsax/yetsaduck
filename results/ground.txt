@@ -1,0 +1,17 @@
+friction       0.05  distance 0.59 m, fell 1/40
+friction        0.1  distance 0.20 m, fell 19/40
+friction        0.2  distance 0.45 m, fell 5/40
+friction        0.3  distance 0.62 m, fell 0/40
+friction        0.4  distance 0.68 m, fell 0/40
+friction        0.5  distance 0.66 m, fell 0/40
+friction        0.6  distance 0.71 m, fell 0/40
+friction        0.8  distance 0.76 m, fell 0/40
+friction        1.0  distance 0.83 m, fell 0/40
+friction        1.5  distance 0.77 m, fell 0/40
+added_mass_g      0  distance 0.71 m, fell 0/40
+added_mass_g    100  distance 0.66 m, fell 0/40
+added_mass_g    200  distance 0.62 m, fell 0/40
+added_mass_g    400  distance 0.51 m, fell 0/40
+added_mass_g    600  distance 0.43 m, fell 0/40
+added_mass_g    800  distance 0.39 m, fell 0/40
+added_mass_g   1000  distance 0.36 m, fell 0/40

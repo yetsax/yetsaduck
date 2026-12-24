@@ -1,49 +1,179 @@
-# YetsaDuck
+<h1 align="center">YetsaDuck</h1>
 
-**How far can you trust a learned walking policy? Testing a small two-legged robot in simulation.**
+<p align="center">
+  <b>How far can you trust a robot that learned to walk?</b><br>
+  Reproducible limit tests for a small two-legged robot, in simulation.
+</p>
 
-![YetsaDuck: testing a robot that learned to walk](assets/cover.jpg)
+<p align="center">
+  <a href="https://github.com/yetsax/yetsaduck/actions/workflows/ci.yml"><img src="https://github.com/yetsax/yetsaduck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python 3.11 or newer">
+  <img src="https://img.shields.io/badge/physics-MuJoCo-orange" alt="Physics: MuJoCo">
+</p>
 
-YetsaDuck is based on the open-source [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini), a small robot inspired by Disney's BDX droids. I use its pre-trained walking policy (ONNX) in MuJoCo, measure where it fails, and build the decision layer on top.
+<p align="center">
+  <a href="https://yetsax.github.io/yetsaduck/"><b>Push the duck in your browser</b></a>
+</p>
 
-> This repository is the project page. I did not train the walking policy myself; that is the next step.
+<p align="center">
+  <img src="assets/tour.webp" alt="The robot walks through a mini factory, goes around obstacles and visits four stations" width="880">
+</p>
 
-## Autonomous inspection tour
+The [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini) is an open-source robot inspired by Disney's BDX droids. It comes with a neural network that learned to walk. YetsaDuck takes this network as it is, pushes it until it fails, and builds a navigator on top that stays inside those limits.
 
-The robot visits four stations in a mini factory and returns to the start.
+## What came out
 
-![The robot walking its route in MuJoCo, at three times the speed](assets/tour.gif)
+| Question | Answer | Runs |
+| :--- | :--- | ---: |
+| Can it finish a tour of four stations, around obstacles it does not know? | **Yes, 100 of 100** from random starts (95 % CI: 96 to 100 %) | 100 |
+| Which step can it climb? | 0.25 cm always, 0.5 cm in 40 % of runs, **0.75 cm never** | 960 |
+| How hard can you push it? | No falls up to 14 N for 0.1 s, **about half of the runs at 20 N** | 600 |
+| Does it do what you command? | Forward: nothing below 0.09 m/s, and only **62 %** of the top speed | 58 |
+| What if the floor is slippery? | Safe down to a friction of 0.3, worst at 0.1 (19 of 40 fell) | 400 |
+| What if it carries more weight? | No falls with 1 kg extra, but half the distance | 280 |
 
-- **Where to go:** a rule-based layer picks the next station and reacts to obstacles.
-- **How to walk:** the learned policy turns each command into joint movements.
-- **What it sees:** three distance sensors, for obstacles it does not know in advance.
+All of this is simulation. Nothing here has been tested on a real robot yet.
 
-| Stations reached | Duration | Avoidance manoeuvres | Successful runs, random start |
-| :---: | :---: | :---: | :---: |
-| 4 of 4 | 63 s | 6 | 8 of 8 |
+## Try it
 
-<img src="assets/route.png" alt="Top view of the route, coloured by time" width="560">
+**In the browser:** [yetsax.github.io/yetsaduck](https://yetsax.github.io/yetsaduck/). Nothing to install. The physics and the network run on your own device, and the walk is the same as in Python.
 
-## What I measured
+**On your computer:** you need [uv](https://docs.astral.sh/uv/). A graphics card is not necessary.
 
-**Small commands are ignored.** Below about 0.09 m/s forward and 0.18 m/s sideways the robot does not move. Otherwise it reaches only about 60 % of the commanded speed.
+```bash
+git clone https://github.com/yetsax/yetsaduck
+cd yetsaduck
+uv run yetsaduck tour          # the tour as text, a few seconds
+uv run yetsaduck tour --view   # watch it live
+uv run yetsaduck drive         # steer the duck and build your own obstacle course
+uv run yetsaduck test push     # one experiment, with table and plot
+```
 
-<img src="assets/dead-zone.png" alt="Commanded speed against actual speed" width="640">
+On macOS, live windows need MuJoCo's own Python: `uv run mjpython -m yetsaduck drive`.
 
-**Steps are the limit.** At 0.5 cm the walking robot passes only sometimes, while a wheeled version always does. From 1 cm both fail. The policy was trained on flat ground.
+The first start downloads the robot model and the walking network from their original repositories, pinned to one commit and checked with SHA-256.
 
-<img src="assets/legs-vs-wheels.png" alt="Success rate of legs and wheels by step height" width="640">
+<details>
+<summary><b>What you can type while driving</b></summary>
+<br>
 
-**Runs can be repeated.** Replaying 112 s of recorded keyboard input ended 0.2 cm from the original position.
+Arrow keys walk, <kbd>Q</kbd> and <kbd>E</kbd> turn, <kbd>H</kbd> moves the head. In the terminal:
 
-## Next steps
+```text
+add box 0.5 0.2      put an obstacle at x = 0.5 m, y = 0.2 m
+step 0.5             change the height of the step (cm)
+move pole1 0.6 0     move an obstacle
+robot wheels         swap the legs for wheels
+reset                back to the start
+```
 
-1. Retrain the policy on stepped terrain (0 to 3 cm) and compare before and after.
-2. Add camera-based perception.
-3. Build the real robot.
+</details>
 
-Python, MuJoCo, ONNX, NumPy, Matplotlib. All results come from simulation.
+## The experiments
+
+### Steps: legs against wheels
+
+<img src="results/steps.png" alt="Success rate by step height for legs, legs with step contact, and wheels" width="720">
+
+The network only ever saw flat ground. A simple wheeled version without any learning gets a little further, but one centimetre stops both.
+
+One possible reason is a missing signal: the network is told when a foot touches the floor, but not when it touches a step. With that signal added (green line), the duck does no better. So this is not what stops it.
+
+### Pushes
+
+<img src="results/push.png" alt="Fall rate by push force" width="720">
+
+In training, the robot was pushed by up to 1 m/s, which is about 21 N here. Falls already begin at 16 N.
+
+### Commands
+
+<img src="results/dead_zone.png" alt="Commanded speed against actual speed for forward, sideways and turning" width="860">
+
+Small commands do nothing at all. A navigator that slows down gently near its goal would simply stop moving. Mine walks at 0.1 m/s or more, or not at all.
+
+<details>
+<summary><b>More: floor and weight, random terrain, repeatability, all tour paths</b></summary>
+<br>
+
+**Floor and weight**
+
+<img src="results/ground.png" alt="Distance and fall rate by floor friction and added weight" width="800">
+
+**Random terrain.** This is the "before" value for my next goal, training a network that can handle steps.
+
+<img src="results/terrain.png" alt="Distance and fall rate on random terrain" width="800">
+
+**Repeatability.** I replayed 112 s of recorded keyboard input. From the same start, the robot ends within 0.01 cm of the recording. From a slightly different start, it ends 88 cm away. That is why every experiment here uses many random starts instead of one good run.
+
+<img src="results/replay.png" alt="Paths of a recording and two replays" width="800">
+
+**Tour paths** of 20 random starts
+
+<img src="results/tour.png" alt="Map of the mini factory with 20 paths" width="560">
+
+</details>
+
+Every number behind the plots is in [`results/`](results). To produce them again (about four minutes on four cores):
+
+```bash
+uv run yetsaduck test all --out results
+```
+
+## How it works
+
+```mermaid
+flowchart LR
+    S["3 distance sensors"] --> N
+    P["Position"] --> N["<b>Navigator</b><br>simple rules<br><i>where do I go?</i>"]
+    N -- "forward, sideways, turn" --> W["<b>Walking network</b><br>learned, 50 times per second<br><i>how do I step?</i>"]
+    W -- "14 joint targets" --> M["<b>MuJoCo</b><br>physics"]
+    M -- "joints, balance, foot contact" --> W
+    M --> S
+    M --> P
+```
+
+The navigator knows where the stations are, but not the obstacles. It only notices them through three distance sensors.
+
+| File | What it does |
+| :--- | :--- |
+| [`robots.py`](src/yetsaduck/robots.py) | The walking duck and its wheeled version, with the same interface |
+| [`tour.py`](src/yetsaduck/tour.py) | The mini factory and the navigator |
+| [`experiments/`](src/yetsaduck/experiments) | One file per experiment |
+| [`playground.py`](src/yetsaduck/playground.py) | The obstacle course for `drive` |
+| [`upstream.py`](src/yetsaduck/upstream.py) | Downloads and checks the original robot files |
+| [`web/`](web) | The browser version: MuJoCo as WebAssembly, the network in plain JavaScript |
+
+**Can you trust the numbers?** Each run has its own random seed, so results do not depend on the number of cores. Rates come with a 95 % confidence interval. The tests repeat a sample of the published results and fail if the code no longer produces them. MuJoCo is locked to one version, because a newer one already changes the steps slightly.
+
+## Limits
+
+- I did not train the walking network. It is the original one from the Open Duck project.
+- The navigator reads the exact position from the simulation. A real robot would have to estimate it.
+- Obstacles in the tour are at fixed places. Only the start of the robot is random.
+- Simulated motors and sensors are cleaner than real ones.
+
+## Next
+
+- [ ] Train a network on stepped ground and compare it with the results above
+- [ ] Replace the exact position with camera-based perception
+- [ ] Build the real robot
+
+## Development
+
+```bash
+uv run pytest
+uv run ruff check . && uv run ruff format --check .
+python3 -m http.server --directory web   # then open localhost:8000
+npm --prefix web ci && npm --prefix web test
+```
+
+Python and browser version are tested against the same [reference walk](web/test/reference.json).
+
+I am learning Python with this project and use AI assistance (Claude) for the code.
 
 ## Credits
 
-Robot design and walking policy: the [Open Duck Mini](https://github.com/apirrone/Open_Duck_Mini) project and [Open Duck Playground](https://github.com/apirrone/Open_Duck_Playground).
+Robot design and walking network: [Open Duck Mini](https://github.com/apirrone/Open_Duck_Mini) and [Open Duck Playground](https://github.com/apirrone/Open_Duck_Playground) by Antoine Pirrone and contributors. Their files are not part of this repository; they are downloaded from the original source and keep their own terms. Physics: [MuJoCo](https://github.com/google-deepmind/mujoco). 3D view in the browser: [three.js](https://github.com/mrdoob/three.js).
+
+The code in this repository is under the [MIT license](LICENSE).

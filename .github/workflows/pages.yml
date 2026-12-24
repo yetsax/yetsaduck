@@ -1,0 +1,31 @@
+name: Browser version
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "results/**", "src/yetsaduck/upstream.json", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Collect the page (the data folder holds links to the result tables)
+        run: |
+          mkdir _site
+          cp -rL web/index.html web/style.css web/duck.svg web/js web/data _site/
+      - uses: actions/upload-pages-artifact@v5
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>YetsaDuck: push a robot that learned to walk</title>
+    <meta
+      name="description"
+      content="A small two-legged robot walks in your browser. Push it, steer it, and see where a learned walking policy fails."
+    />
+    <meta name="theme-color" content="#1b2330" />
+    <link rel="icon" href="duck.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+          "@mujoco/mujoco": "https://cdn.jsdelivr.net/npm/@mujoco/mujoco@4.0.1/mujoco.js"
+        }
+      }
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body data-mode="tour">
+    <canvas id="stage" aria-label="3D view of the walking robot"></canvas>
+
+    <header>
+      <a class="brand" href="https://github.com/yetsax/yetsaduck">
+        <img src="duck.svg" alt="" width="36" height="36" />YetsaDuck
+      </a>
+      <a class="source" href="https://github.com/yetsax/yetsaduck">Source code</a>
+    </header>
+
+    <p id="status" role="status"><i></i><span>Loading</span><time></time></p>
+
+    <main id="panel" hidden>
+      <h1>It learned to walk. Can you make it fall?</h1>
+
+      <div class="switch" role="group" aria-label="Who steers the duck?">
+        <button type="button" data-mode="tour" aria-pressed="true">Autopilot</button>
+        <button type="button" data-mode="drive" aria-pressed="false">You drive</button>
+      </div>
+
+      <section>
+        <label for="force">Push <output id="force-value"></output></label>
+        <input id="force" type="range" />
+        <p class="record"><span id="force-tested"></span><span id="force-yours"></span></p>
+        <button type="button" id="push" class="primary">Push the duck</button>
+      </section>
+
+      <section class="only-drive">
+        <label for="step">Step in front of the duck <output id="step-value"></output></label>
+        <input id="step" type="range" />
+        <p class="record"><span id="step-tested"></span></p>
+      </section>
+
+      <div class="row">
+        <button type="button" id="speed" aria-label="Speed 1×">1×</button>
+        <button type="button" id="pause" aria-pressed="false">Pause</button>
+        <button type="button" id="restart">Restart</button>
+      </div>
+      <p class="hint only-tour">Click the duck to push it. Drag to look around.</p>
+      <p class="hint only-drive keys">
+        <kbd>W</kbd><kbd>S</kbd> walk <kbd>A</kbd><kbd>D</kbd> turn <kbd>Space</kbd> push
+      </p>
+    </main>
+
+    <div id="pad" class="only-drive" aria-label="Steer the duck">
+      <button type="button" data-key="KeyW" aria-label="Walk forward">↑</button>
+      <button type="button" data-key="KeyA" aria-label="Turn left">↺</button>
+      <button type="button" data-key="KeyS" aria-label="Walk backward">↓</button>
+      <button type="button" data-key="KeyD" aria-label="Turn right">↻</button>
+    </div>
+    <noscript>This demo needs JavaScript.</noscript>
+  </body>
+</html>

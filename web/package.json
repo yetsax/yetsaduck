@@ -1,0 +1,13 @@
+{
+  "name": "yetsaduck-web",
+  "private": true,
+  "description": "Browser version of YetsaDuck. The page itself needs no build step; this file is for the tests.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@mujoco/mujoco": "4.0.1"
+  }
+}
