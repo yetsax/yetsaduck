@@ -13,6 +13,10 @@
 </p>
 
 <p align="center">
+  <a href="https://yetsax.github.io/yetsaduck/"><b>Push the duck in your browser</b></a>
+</p>
+
+<p align="center">
   <img src="assets/tour.webp" alt="The robot walks through a mini factory, goes around obstacles and visits four stations" width="880">
 </p>
 
@@ -33,7 +37,9 @@ All of this is simulation. Nothing here has been tested on a real robot yet.
 
 ## Try it
 
-You need [uv](https://docs.astral.sh/uv/). A graphics card is not necessary.
+**In the browser:** [yetsax.github.io/yetsaduck](https://yetsax.github.io/yetsaduck/). Nothing to install. The physics and the network run on your own device, and the walk is the same as in Python.
+
+**On your computer:** you need [uv](https://docs.astral.sh/uv/). A graphics card is not necessary.
 
 ```bash
 git clone https://github.com/yetsax/yetsaduck
@@ -136,6 +142,7 @@ The navigator knows where the stations are, but not the obstacles. It only notic
 | [`experiments/`](src/yetsaduck/experiments) | One file per experiment |
 | [`playground.py`](src/yetsaduck/playground.py) | The obstacle course for `drive` |
 | [`upstream.py`](src/yetsaduck/upstream.py) | Downloads and checks the original robot files |
+| [`web/`](web) | The browser version: MuJoCo as WebAssembly, the network in plain JavaScript |
 
 **Can you trust the numbers?** Each run has its own random seed, so results do not depend on the number of cores. Rates come with a 95 % confidence interval. The tests repeat a sample of the published results and fail if the code no longer produces them. MuJoCo is locked to one version, because a newer one already changes the steps slightly.
 
@@ -157,12 +164,16 @@ The navigator knows where the stations are, but not the obstacles. It only notic
 ```bash
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
+python3 -m http.server --directory web     # browser version, then open http://localhost:8000
+npm --prefix web ci && npm --prefix web test
 ```
+
+Python and browser version are tested against the same [reference walk](web/test/reference.json).
 
 I am learning Python with this project and use AI assistance (Claude) for the code.
 
 ## Credits
 
-Robot design and walking network: [Open Duck Mini](https://github.com/apirrone/Open_Duck_Mini) and [Open Duck Playground](https://github.com/apirrone/Open_Duck_Playground) by Antoine Pirrone and contributors. Their files are not part of this repository; they are downloaded from the original source and keep their own terms. Physics: [MuJoCo](https://github.com/google-deepmind/mujoco).
+Robot design and walking network: [Open Duck Mini](https://github.com/apirrone/Open_Duck_Mini) and [Open Duck Playground](https://github.com/apirrone/Open_Duck_Playground) by Antoine Pirrone and contributors. Their files are not part of this repository; they are downloaded from the original source and keep their own terms. Physics: [MuJoCo](https://github.com/google-deepmind/mujoco). 3D view in the browser: [three.js](https://github.com/mrdoob/three.js).
 
 The code in this repository is under the [MIT license](LICENSE).

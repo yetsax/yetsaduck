@@ -36,6 +36,16 @@ jobs:
         if: runner.os == 'macOS'
         run: uv run mjpython -m yetsaduck info
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm --prefix web ci
+      - run: npm --prefix web test
+
   newest-mujoco:
     # The results are tied to the locked version. This only checks that newer ones still run.
     runs-on: ubuntu-latest
